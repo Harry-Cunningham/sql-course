@@ -155,13 +155,13 @@ FROM
 
 -- GROUP BY a single column
 SELECT
-	ps.AdmittedDate
+	ps.Ward
 	, COUNT(*) AS NumberOfPatients
 	, SUM(ps.Tariff) AS TotalTariff
 FROM
 	PatientStay ps
 GROUP BY
-	ps.AdmittedDate;
+	ps.Ward;
 
 -- GROUP BY two columns
 SELECT
@@ -184,7 +184,8 @@ SELECT
 	, SUM(ps.Tariff) AS TotalTariff
 	, MIN(ps.Tariff) AS SmallestTariff
 	, AVG(ps.Tariff) AS AverageTariff
-	, COUNT(*) AS NumberOfTariffs
+	, COUNT(*) AS NumberOfPatients
+	, MAX(ps.Tariff) AS LargestTariff
 FROM
 	PatientStay ps
 WHERE
@@ -219,6 +220,7 @@ SELECT
 	, ps.AdmittedDate
 	, h.HospitalType
 	, h.HospitalSize
+	, h.Hospital
 FROM
 	PatientStay ps
 	JOIN DimHospital h ON
