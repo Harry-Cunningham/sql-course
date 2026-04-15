@@ -9,21 +9,23 @@ Comments can also be across several lines
 SQL does not care about white space or capitalisation but you should!
 */
 -- simplest statement, bring back all data from a table
-SELECT 
+SELECT
 	*
 FROM
-	PatientStay;
+	PatientStay
 
 /*
 Rather than * to select all columns, choose the columns you want
 */
 SELECT
-	PatientId
-	, Tariff
-	, Ward
-	, Hospital
+	ps.PatientId
+	, ps.Tariff
+	, ps.Ward
+	, ps.Hospital
+	, ps.AdmittedDate
+	, ps.DischargeDate
 FROM
-	PatientStay;
+	PatientStay as ps
 
 /*
 Using a table alias (ps in the example below) is good practice and helps in a few ways 
@@ -31,25 +33,37 @@ Using a table alias (ps in the example below) is good practice and helps in a fe
 2. when there are several tables, it is easier to identify which column from which table
 */
 SELECT
-	p.PatientId
-	, p.Ward
-	, p.Tariff
-	, p.Hospital
+	ps.PatientId
+	, ps.Tariff
+	, ps.Ward
+	, ps.Hospital
+	, ps.AdmittedDate
+	, ps.DischargeDate
 FROM
-	PatientStay p;
+	PatientStay as ps
 
 /*
 Filter rows  with the WHERE clause
 Note: we can also AND and OR clauses
 */
 SELECT
-	ps.PatientId
-	, ps.AdmittedDate
-	, ps.Hospital
-	, ps.Ward
-	, ps.Tariff
+	ps.PatientId,
+	ps.Tariff,
+	ps.Ward,
+	ps.Hospital,
+	ps.AdmittedDate,
+	ps.DischargeDate,
+	DATEADD(MONTH,3,ps.DischargeDate) AS AppointmentDate,
+	DATEADD(WEEK,-2,ps.AdmittedDate) AS ReminderDate,
+	DATEDIFF(DAY,ps.AdmittedDate,ps.DischargeDate) AS LengthOfStay
 FROM
-	PatientStay ps;
+	PatientStay AS ps
+WHERE ps.Hospital IN ('Kingston','PRUH')
+-- AND ps.Ward LIKE '%Surgery%'
+-- And ps.AdmittedDate BETWEEN '2024-02-27' AND '2024-03-01'
+ORDER BY ps.AdmittedDate ASC, PS.Tariff DESC
+
+
 
 /*
 some alternative WHERE clauses.  Try these out
@@ -74,7 +88,7 @@ FROM
 	PatientStay ps
 WHERE
 	ps.Hospital IN ('Kingston', 'PRUH');
-	--WHERE ps.Hospital LIKE 'Kin%'
+--WHERE ps.Hospital LIKE 'Kin%'
 
 /*
 Sort: by the values of one or more columns with the ORDER BY clause
@@ -131,7 +145,7 @@ Aggregate is to get a single result from a set of numbers
 Aggregation functions include SUM() and COUNT(*) but also MIN(), MAX(), AVERAGE()..
 We can group by at whatever level of aggregation we need and calculate several aggregations
 */
-	
+
 -- Aggregate over the entire dataset
 SELECT
 	COUNT(*) AS NumberOfPatients
@@ -193,7 +207,7 @@ SELECT
 	*
 FROM
 	PatientStay ps
-JOIN DimHospital h ON
+	JOIN DimHospital h ON
 	ps.Hospital = h.Hospital;
 
 /*
@@ -207,5 +221,5 @@ SELECT
 	, h.HospitalSize
 FROM
 	PatientStay ps
-JOIN DimHospital h ON
+	JOIN DimHospital h ON
 	ps.Hospital = h.Hospital;
